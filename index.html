@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>KRAXON Exchange — BETA (Real)</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "ethers": "https://esm.sh/ethers@5.7.2"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>KRAXON Exchange — BETA (Real)</h1>
+        <div class="small">Default: BSC Testnet. Replace addresses in configuration before Mainnet.</div>
+      </div>
+
+      <div class="right">
+        <nav id="nav">
+          <button data-page="home">Home</button>
+          <button data-page="swap">Swap</button>
+          <button data-page="liquidity">Liquidity</button>
+          <button data-page="staking">Staking</button>
+          <button data-page="pools">Pools</button>
+          <button data-page="tokenomics">Tokenomics</button>
+          <button data-page="dashboard">Dashboard</button>
+        </nav>
+        <div style="width:10px"></div>
+        <button id="connectBtn" class="btn">Connect Wallet</button>
+      </div>
+    </header>
+
+    <div id="walletCard" class="card" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div id="addr" style="font-weight:700"></div>
+          <div id="network" class="small"></div>
+        </div>
+        <div style="text-align:right">
+          <div class="small">BNB Balance</div>
+          <div id="bnbBalance" style="font-weight:700">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="pages">
+      <!-- HOME -->
+      <div id="home" class="card page">
+        <h2>Welcome — KRAXON Exchange (Beta)</h2>
+        <p class="small">This beta frontend connects to BSC (Testnet). It supports wallet connection, real balance reads, swap estimation, and executing swaps via Pancake Router. Liquidity & staking panels are functional (liquidity uses router calls if configured; staking requires staking contract address).</p>
+        <div class="notice">⚠️ Important: edit the configuration block in the script to set your KRAXON token address, router (testnet/mainnet) and staking contract address before executing on Mainnet.</div>
+      </div>
+
+      <!-- SWAP -->
+      <div id="swap" class="card page" style="display:none">
+        <h2>Swap</h2>
+        <div class="small">Estimate & execute swaps. Test on BSC Testnet first.</div>
+        <div style="height:12px"></div>
+
+        <div class="row">
+          <div class="col">
+            <label class="small">From</label>
+            <select id="fromToken"></select>
+          </div>
+          <div class="col">
+            <label class="small">To</label>
+            <select id="toToken"></select>
+          </div>
+        </div>
+
+        <label class="small">Amount</label>
+        <input id="amount" type="number" placeholder="0.0">
+
+        <div class="row">
+          <div class="col">
+            <label class="small">Slippage (%)</label>
+            <input id="slippage" type="number" value="1" min="0" step="0.1">
+          </div>
+          <div class="col">
+            <label class="small">&nbsp;</label>
+            <div style="display:flex;gap:8px">
+              <button id="estimateBtn" class="btn">Estimate</button>
+              <button id="approveBtn" class="btn" disabled>Approve</button>
+              <button id="swapBtn" class="btn" disabled>Swap</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+        <div id="estimateResult" class="small">Estimated output: -</div>
+        <div id="swapStatus" class="small" style="margin-top:8px"></div>
+      </div>
+
+      <!-- LIQUIDITY -->
+      <div id="liquidity" class="card page" style="display:none">
+        <h2>Liquidity</h2>
+        <p class="small">Add/remove liquidity. You must have tokens & approvals. For BNB pairs AddLiquidityETH is used (value sent = BNB).</p>
+
+        <div class="row">
+          <div class="col">
+            <label class="small">Token A</label>
+            <select id="liA"></select>
+          </div>
+          <div class="col">
+            <label class="small">Token B</label>
+            <select id="liB"></select>
+          </div>
+        </div>
+
+        <label class="small">Amount A</label>
+        <input id="liqAmtA" type="number" placeholder="0.0">
+        <label class="small">Amount B</label>
+        <input id="liqAmtB" type="number" placeholder="0.0">
+        <div style="height:8px"></div>
+        <div class="row">
+          <div class="col"><button id="addLiquidityBtn" class="btn">Add Liquidity</button></div>
+          <div class="col"><button id="removeLiquidityBtn" class="btn">Remove Liquidity</button></div>
+        </div>
+        <div id="liqStatus" class="small" style="margin-top:8px"></div>
+      </div>
+
+      <!-- STAKING -->
+      <div id="staking" class="card page" style="display:none">
+        <h2>Staking</h2>
+        <p class="small">Connect a staking contract by placing its address in the config. The UI supports deposit/withdraw/claim flows.</p>
+
+        <label class="small">Stake amount (KRAXON)</label>
+        <input id="stakeAmount" type="number" placeholder="0.0">
+        <div style="height:8px"></div>
+        <div class="row">
+          <div class="col"><button id="stakeBtn" class="btn">Stake</button></div>
+          <div class="col"><button id="unstakeBtn" class="btn">Unstake</button></div>
+        </div>
+        <div style="height:8px"></div>
+        <div><button id="claimBtn" class="btn">Claim Rewards</button></div>
+
+        <div id="stakingInfo" class="small" style="margin-top:8px">Staked: 0 • Rewards: 0</div>
+      </div>
+
+      <!-- POOLS -->
+      <div id="pools" class="card page" style="display:none">
+        <h2>Pools</h2>
+        <p class="small">Simulated pools (replace with on-chain data later).</p>
+        <table class="table">
+          <thead><tr><th>Pool</th><th>TVL</th><th>APY</th></tr></thead>
+          <tbody id="poolsList"></tbody>
+        </table>
+      </div>
+
+      <!-- TOKENOMICS -->
+      <div id="tokenomics" class="card page" style="display:none">
+        <h2>Tokenomics</h2>
+        <p class="small">Total supply, distribution, and short description.</p>
+        <ul class="small">
+          <li>Total supply: 1,000,000 KRAXON</li>
+          <li>Liquidity: 40%</li>
+          <li>Team (locked): 10%</li>
+          <li>Marketing: 20%</li>
+          <li>Staking & Rewards: 30%</li>
+        </ul>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div id="dashboard" class="card page" style="display:none">
+        <h2>Dashboard</h2>
+        <div id="dashboardBalances" class="small">BNB: - • KRAXON: -</div>
+        <div style="height:8px"></div>
+        <div id="activityLog" class="small">No activity yet.</div>
+      </div>
+    </div>
+
+    <div class="footer">Beta — Test on BSC Testnet. Telegram: <a href="https://t.me/+aca4helL3SAzOGJk" class="small link" target="_blank">Join</a></div>
+  </div>
+
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

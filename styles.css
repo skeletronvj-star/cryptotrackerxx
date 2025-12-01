@@ -1,0 +1,112 @@
+:root{
+  --bg:#041028;
+  --panel:#0e1530;
+  --accent1:#6b21ff;
+  --accent2:#1e90ff;
+  --cta:#ff7a2d;
+  --muted:#9aa3c7;
+  --card-radius:12px;
+  --glass: rgba(255,255,255,0.03);
+}
+*{box-sizing:border-box}
+body{
+  font-family:Inter,Arial,Helvetica,sans-serif;
+  background:linear-gradient(180deg,var(--bg),#02101a);
+  color:#fff;
+  margin:0;
+  padding:16px;
+}
+.app{max-width:1100px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:22px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{
+  background:transparent;
+  border:1px solid rgba(255,255,255,0.06);
+  padding:8px 12px;
+  border-radius:10px;
+  color:#fff;
+  cursor:pointer;
+  font-size:13px;
+}
+nav button.active{
+  background:rgba(255,255,255,0.06);
+}
+.right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.btn{
+  background:var(--cta);
+  border:none;
+  color:#fff;
+  padding:10px 14px;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:13px;
+}
+.btn:disabled{
+  opacity:0.5;
+  cursor:not-allowed;
+}
+.card{
+  background:var(--panel);
+  padding:16px;
+  border-radius:12px;
+  margin-bottom:16px;
+  box-shadow:0 8px 30px rgba(0,0,0,0.45);
+}
+.row{display:flex;gap:12px}
+.col{flex:1}
+input,select{
+  width:100%;
+  padding:10px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,0.04);
+  background:transparent;
+  color:#fff;
+  margin-bottom:8px;
+  font-size:14px;
+}
+input:focus,select:focus{
+  outline:none;
+  border-color:rgba(255,255,255,0.18);
+}
+.small{font-size:13px;color:var(--muted)}
+.footer{
+  margin-top:20px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  padding:8px;
+}
+.token-icon{
+  display:inline-block;
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--accent1),var(--accent2));
+  margin-right:8px;
+  vertical-align:middle;
+  text-align:center;
+  line-height:36px;
+  font-weight:700;
+}
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th,.table td{
+  padding:8px;
+  border-bottom:1px solid rgba(255,255,255,0.03);
+  text-align:left;
+}
+.notice{
+  background:#07203a;
+  padding:10px;
+  border-radius:8px;
+  margin-bottom:12px;
+  color:#bcd;
+}
+a.link{color:#7fb5ff;text-decoration:none}
+a.link:hover{text-decoration:underline}
+@media(max-width:900px){
+  .row{flex-direction:column}
+  header{flex-direction:column;align-items:flex-start}
+  .right{width:100%}
+}
+
